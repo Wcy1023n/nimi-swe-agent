@@ -19,7 +19,19 @@ logger = logging.getLogger("litellm_response_model")
 
 
 class LitellmResponseModelConfig(LitellmModelConfig):
-    pass
+    relay_wire_compatibility: bool = False
+
+
+def _omit_unset_sdk_fields(value):
+    if isinstance(value, dict):
+        return {
+            ("async" if key == "async_" else key): _omit_unset_sdk_fields(item)
+            for key, item in value.items()
+            if item is not None
+        }
+    if isinstance(value, list):
+        return [_omit_unset_sdk_fields(item) for item in value]
+    return value
 
 
 class LitellmResponseModel(LitellmModel):
@@ -35,7 +47,7 @@ class LitellmResponseModel(LitellmModel):
                     result.append({k: v for k, v in item.items() if k != "extra"})
             else:
                 result.append({k: v for k, v in msg.items() if k != "extra"})
-        return result
+        return _omit_unset_sdk_fields(result) if getattr(self.config, "relay_wire_compatibility", False) else result
 
     def _query(self, messages: list[dict[str, str]], **kwargs):
         try:

@@ -129,6 +129,9 @@ class DefaultAgent:
         """Query the LM, execute actions."""
         return self.execute_actions(self.query())
 
+    def _get_query_messages(self) -> list[dict]:
+        return self.messages
+
     @logtime(logger)
     def query(self) -> dict:
         """Query the model and return model messages. Override to add hooks."""
@@ -149,7 +152,7 @@ class DefaultAgent:
                 }
             )
         self.n_calls += 1
-        message = self.model.query(self.messages)
+        message = self.model.query(self._get_query_messages())
         self.cost += message.get("extra", {}).get("cost", 0.0)
         self.add_messages(message)
         return message

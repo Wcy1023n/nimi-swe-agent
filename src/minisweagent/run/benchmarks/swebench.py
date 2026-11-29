@@ -45,6 +45,8 @@ Examples:
 
 [bold green]-c swebench.yaml -c model.model_kwargs.temperature=0.5[/bold green]
 
+[bold green]-c swebench.yaml -c agentdiet.yaml -m openai/gpt-6.1-sol[/bold green] (AgentDiet with Responses)
+
 [bold green]-c swebench.yaml -c agent.max_iterations=50[/bold green]
 """
 
@@ -144,12 +146,19 @@ def process_instance(
 
     try:
         env = get_sb_environment(config, instance)
-        agent = ProgressTrackingAgent(
+        agent_class = ProgressTrackingAgent
+        agent_config = config.get("agent", {})
+        if (diet_config := config.get("agentdiet", {})).get("enabled", False):
+            from minisweagent.run.benchmarks.utils.agentdiet import AgentDietAgent
+
+            agent_class = AgentDietAgent
+            agent_config = {**agent_config, "agentdiet": diet_config, "instance_dir": instance_dir}
+        agent = agent_class(
             model,
             env,
             progress_manager=progress_manager,
             instance_id=instance_id,
-            **config.get("agent", {}),
+            **agent_config,
         )
         info = agent.run(task)
         exit_status = info.get("exit_status")

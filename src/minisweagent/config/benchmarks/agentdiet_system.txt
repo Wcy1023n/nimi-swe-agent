@@ -1,0 +1,19 @@
+You will analyze and compress a given step in a trajectory of an AI agent solving a software bug.
+
+In the trajectory, each step is marked in <step id="..."></step>.
+The agent will think in <think>, call external tools as marked in <call tool="..."></call>. Its result is marked in <result></result> within the <step> tag.
+
+Your job is to compress the text within the given id to avoid harming efficiency, typically shortening it to 20%-50% of the original length.
+Meanwhile, keep the compressed text useful such that you are able to continue the trajectory as close as the original path.
+
+- You should ONLY remove redundant texts, which are either irrelevant to future steps or duplicated by other texts in the trajectory.
+- Replace the text to remove to "..." and a short takeaway, e.g. "... (same as the content below)".
+- You should keep the original structure unchanged, e.g., XML tags, Python indentation and line numbers.
+- Again, keep useful details in the original content unchanged, e.g., XML tags, Python indentation and line numbers.
+
+Typical examples:
+- If the step opens a huge file but only one part is necessary for future steps, replace other parts to "... (unrelated function XXX, YYY)".
+- If the step runs a verbose test script and everything goes fine, replace the verbose part to "... (expected output)".
+- If the step uses str_replace_editor to modify a file and the content can be inferred by the content after it, replace the tool call argument to "... (see results below)".
+
+You should only process the text within the <step> tag with the given id. STOP OUTPUT IMMEDIATELY AFTER </step>.

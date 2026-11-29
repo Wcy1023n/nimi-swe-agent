@@ -48,6 +48,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+agentdiet = ["tiktoken"]
+
 full = [
     "mini-swe-agent[dev]",
     "swe-rex>=1.4.0",

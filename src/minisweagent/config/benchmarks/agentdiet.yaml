@@ -1,0 +1,22 @@
+# Use with swebench.yaml and an OpenAI-compatible Responses model via -m.
+# The reflection request uses the same API base and key as the main model.
+agentdiet:
+  enabled: true
+  a: 2
+  b: 1
+  theta: 500
+  reflection_model: gpt-6.1-terra
+  reasoning_effort: high
+  max_reflection_calls: 17
+  max_output_tokens: 1200
+  timeout_seconds: 120
+  # Supply usd_per_million (uncached, cache_read, cache_write, output) to estimate cost.
+  # Supply cost_bound_usd to reserve a conservative per-call bound against agent limits.
+model:
+  model_class: litellm_response
+  relay_wire_compatibility: true
+  model_kwargs:
+    store: false
+    include: [reasoning.encrypted_content]
+    reasoning:
+      effort: high
